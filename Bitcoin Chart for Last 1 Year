@@ -1,0 +1,50 @@
+import yfinance as yf
+import mplfinance as mpf
+import pandas as pd
+from datetime import datetime, timedelta
+
+# Define the ticker symbol for Bitcoin
+ticker = "BTC-USD"
+
+# Calculate the date range (1 years from today)
+end_date = datetime.now()
+start_date = end_date - timedelta(days=365)  # 1 years = 365 days
+
+# Fetch historical data from Yahoo Finance, disabling auto_adjust to use raw prices
+data = yf.download(ticker, start=start_date, end=end_date, auto_adjust=False)
+
+# Define required columns for candlestick chart
+required_columns = ['Open', 'High', 'Low', 'Close', 'Volume']
+
+# Ensure data is not empty
+if data.empty:
+    raise ValueError("No data was retrieved from Yahoo Finance. Please check the ticker or internet connection.")
+
+# Handle multi-level columns by selecting the 'BTC-USD' ticker level
+if isinstance(data.columns, pd.MultiIndex):
+    data = data.xs(ticker, level='Ticker', axis=1)
+
+# Convert required columns to numeric, coercing errors to NaN
+data = data[required_columns].apply(pd.to_numeric, errors='coerce')
+
+# Print data info for debugging
+print("Data types after conversion:\n", data.dtypes)
+print("\nFirst few rows of data:\n", data.head())
+print("\nChecking for NaN values:\n", data.isna().sum())
+
+# Drop rows with any NaN values
+data = data.dropna()
+
+# Verify that all values in required columns are numeric
+for col in required_columns:
+    non_numeric = data[col].apply(lambda x: not isinstance(x, (float, int)))
+    if non_numeric.any():
+        print(f"\nNon-numeric values in column '{col}':\n", data[non_numeric][col])
+        raise ValueError(f"Non-numeric values found in column '{col}' after cleaning.")
+
+# Ensure there is enough data to plot
+if len(data) < 1:
+    raise ValueError("No valid data available to plot after cleaning.")
+
+# Plot the candlestick chart
+mpf.plot(data, type='candle', title='Bitcoin 1-Year Candlestick Chart', style='yahoo', mav=(20, 50), volume=True)
