@@ -1,3 +1,6 @@
+# Install required libraries in Google Colab
+!pip install yfinance mplfinance pandas
+
 import yfinance as yf
 import mplfinance as mpf
 import pandas as pd
@@ -6,9 +9,9 @@ from datetime import datetime, timedelta
 # Define the ticker symbol for Bitcoin
 ticker = "BTC-USD"
 
-# Calculate the date range (1 years from today)
+# Calculate the date range (1 year from today)
 end_date = datetime.now()
-start_date = end_date - timedelta(days=365)  # 1 years = 365 days
+start_date = end_date - timedelta(days=365)  # 1 year = 365 days
 
 # Fetch historical data from Yahoo Finance, disabling auto_adjust to use raw prices
 data = yf.download(ticker, start=start_date, end=end_date, auto_adjust=False)
@@ -46,5 +49,5 @@ for col in required_columns:
 if len(data) < 1:
     raise ValueError("No valid data available to plot after cleaning.")
 
-# Plot the candlestick chart
-mpf.plot(data, type='candle', title='Bitcoin 1-Year Candlestick Chart', style='yahoo', mav=(20, 50), volume=True)
+# Plot the candlestick chart (inline in Colab)
+mpf.plot(data, type='candle', title='Bitcoin 1-Year Candlestick Chart', style='yahoo', mav=(20, 50), volume=True, figsize=(12, 8))
